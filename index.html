@@ -525,9 +525,9 @@ function derive(r){
   if(DROP_DEST_REGIONS.has((r['目的大区']||'').toString().trim()))return null;
   // 优先用数据自带的「周次」；缺失时按 OG首次签入时间 计算 ISO 周次（周一为起点）
   let wk=(r['周次']||'').toString().trim();
-  if(!wk){const ds=(r['OG首次签入时间(年-月-日)']||'').toString().trim();if(ds)wk=isoWeekOf(ds);}
+  if(!wk){const _dt0=r['OG首次签入时间(年-月-日)']!=null?r['OG首次签入时间(年-月-日)']:r['OG首次签入时间-美西时间(年-月-日)'];const ds=(_dt0||'').toString().trim();if(ds)wk=isoWeekOf(ds);}
   r._week=wk;
-  const dt=r['OG首次签入时间(年-月-日)'];
+  const dt=r['OG首次签入时间(年-月-日)']!=null?r['OG首次签入时间(年-月-日)']:r['OG首次签入时间-美西时间(年-月-日)'];
   r._dateStr=(dt!=null&&dt!=='')?fmtD(dt):'';
   r._dateVal=dt;
   r._month=(r._dateStr&&r._dateStr.length>=7)?r._dateStr.slice(0,7):'';
@@ -547,7 +547,7 @@ function derive(r){
    2) 列裁剪：只保留看板实际使用的列，其余列跳过（降内存、少建属性）；
    3) 不做全字段 trim，交由 derive() 对关键维度列按需规范化。
    用于绕过 SheetJS 对超大文件（行数过多 / 单表解压后数百 MB）的解析失败。 */
-const KEEP_COLS=['周次','OG首次签入时间(年-月-日)','发件大区','目的大区','客户简称','重量段',
+const KEEP_COLS=['周次','OG首次签入时间(年-月-日)','OG首次签入时间-美西时间(年-月-日)','发件大区','目的大区','客户简称','重量段',
   '快递员领件站点','运单号','实际始发Hub中心','目的Hub中心','GF_ZONE_FEDEX',
   '重量(lb)','体积(m³)','妥投耗时(h)','记账成本(未税)','收入金额(管报)','收入匹配',
   '长(cm)(求和)','宽(cm)(求和)','高(cm)(求和)','重量(kg)(求和)'];
