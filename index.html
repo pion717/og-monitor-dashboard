@@ -508,6 +508,13 @@ function classifyOversize(L,W,H,Wt){
   if((l>=121&&l<243)||(girth!=null&&girth>=266&&girth<330)){if(wok)return 'AHS-H';}
   return '普货';
 }
+/* 签入日期列兜底：旧列可能为空串（''），!=null 会误判为「有值」而挡住新列；
+   必须取第一个非空串的列。周次兜底与 _dateStr 都走这里，避免旧列空串时整行日期丢失。 */
+function pickSignDate(r){
+  const a=r['OG首次签入时间(年-月-日)'],b=r['OG首次签入时间-美西时间(年-月-日)'];
+  const s=v=>v==null?'':String(v).trim();
+  return s(a)||s(b);
+}
 function derive(r){
   for(let i=0;i<NORM_COLS.length;i++){const k=NORM_COLS[i];if(r[k]!=null)r[k]=String(r[k]).trim();}
   // Hub 中心 → 大区 修正（覆盖原大区，用于跨区口径校正）
@@ -525,9 +532,10 @@ function derive(r){
   if(DROP_DEST_REGIONS.has((r['目的大区']||'').toString().trim()))return null;
   // 优先用数据自带的「周次」；缺失时按 OG首次签入时间 计算 ISO 周次（周一为起点）
   let wk=(r['周次']||'').toString().trim();
-  if(!wk){const _dt0=r['OG首次签入时间(年-月-日)']!=null?r['OG首次签入时间(年-月-日)']:r['OG首次签入时间-美西时间(年-月-日)'];const ds=(_dt0||'').toString().trim();if(ds)wk=isoWeekOf(ds);}
+  const _dt0=pickSignDate(r);
+  if(!wk){const ds=String(_dt0||'').trim();if(ds)wk=isoWeekOf(ds);}
   r._week=wk;
-  const dt=r['OG首次签入时间(年-月-日)']!=null?r['OG首次签入时间(年-月-日)']:r['OG首次签入时间-美西时间(年-月-日)'];
+  const dt=_dt0;
   r._dateStr=(dt!=null&&dt!=='')?fmtD(dt):'';
   r._dateVal=dt;
   r._month=(r._dateStr&&r._dateStr.length>=7)?r._dateStr.slice(0,7):'';
